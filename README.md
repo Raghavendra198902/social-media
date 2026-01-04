@@ -1,275 +1,396 @@
-# Daily AI Social Media Platform
+# Daily AI Social Media Platform v2.0 🚀
 
-Production-grade Daily AI-driven Social Media Analyzer and Auto Posting Platform built with NestJS.
+**AI-Powered Multi-Platform Content Generation, Publishing & Analytics**
 
-## Features
+> Enterprise-grade social media automation with Multi-LLM support, video generation, team collaboration, and advanced analytics.
 
-✨ **Core Capabilities**
-- 🤖 **Daily Automated Content Generation** - AI-powered content creation using OpenAI
-- ⏰ **Smart Scheduling** - Cron-based daily generation (9 AM) + 5-min processing
-- 📱 **Multi-Platform Support** - LinkedIn, X/Twitter, Instagram ready
-- 🎯 **Smart Hashtag Intelligence** - Performance-based hashtag optimization
-- 🔄 **Retry Mechanism** - Automatic retry for failed posts (up to 3 attempts)
-- 📊 **Real-time Statistics** - Track pending, processing, published, and failed posts
-- ⚡ **Background Processing** - Non-blocking queue-based publishing
+[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](CHANGELOG.md)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Node](https://img.shields.io/badge/node-20+-brightgreen.svg)](package.json)
+[![TypeScript](https://img.shields.io/badge/typescript-5.7+-blue.svg)](package.json)
 
-✅ **Recently Implemented**
-- ✅ Daily Scheduler Service with cron jobs
-- ✅ Automated content generation workflow
-- ✅ Retry logic with error tracking
-- ✅ Manual trigger endpoints for testing
+---
 
-## Architecture
+## 🌟 What's New in v2.0
 
-### Modules
+### 🤖 Multi-LLM Intelligence
+- **4 AI Providers**: OpenAI GPT-4, Anthropic Claude, Google Gemini, Meta Llama
+- **Smart Router**: Auto-selects best model based on cost, speed, and quality
+- **Fallback System**: Never miss a beat with automatic provider switching
 
-- **Auth Module** - JWT-based authentication
-- **Users Module** - User management
-- **Accounts Module** - Social media account integration
-- **AI Module** - Core AI orchestration engine
-  - Topic Selector
-  - Prompt Builder
-  - LLM Executor
-  - Quality Gate
-  - Hashtag Intelligence
-- **Media Module** - AI media generation
-- **Content Module** - Content repository
-- **Scheduler Module** - Daily job scheduling
-- **Publisher Module** - Multi-platform publishing
-- **Analytics Module** - Metrics collection
-- **Learning Module** - Engagement-based optimization
+### 📹 Video Content Revolution  
+- **Generate Videos**: Create from text scripts with AI voice-over
+- **Multi-Platform**: TikTok, YouTube Shorts, Instagram Reels, Facebook Reels
+- **Auto-Optimization**: Platform-specific formatting and compression
 
-## Technology Stack
+### 👥 Team Collaboration
+- **Workspaces**: Organize teams with multi-user support
+- **RBAC**: 5 roles (Owner, Admin, Editor, Contributor, Viewer)
+- **Approval Workflows**: Multi-step content review and approval
 
-- **Backend**: NestJS + TypeScript
-- **Database**: PostgreSQL + TypeORM
-- **Cache**: Redis
-- **Queue**: Kafka + Bull
-- **AI**: OpenAI API
-- **Infrastructure**: Docker + Docker Compose
+### 📊 Advanced Analytics
+- **Real-time Dashboard**: Live metrics via WebSocket
+- **Trend Prediction**: ML-powered forecasting
+- **Competitor Analysis**: Track and compare performance
 
-## Getting Started
+---
+
+## ✨ Features
+
+### Content Generation
+- ✅ AI-powered content (text, images, videos)
+- ✅ Platform-specific optimization
+- ✅ Hashtag intelligence
+- ✅ Brand voice consistency
+- ✅ Multi-language support
+
+### Publishing
+- ✅ **LinkedIn** - Posts, articles, images
+- ✅ **X (Twitter)** - Tweets, threads, media
+- ✅ **Instagram** - Posts, stories, reels
+- ✅ **Facebook** - Posts, stories, reels
+- ✅ **TikTok** - Video posts
+- ✅ **YouTube** - Shorts
+
+### Scheduling
+- ✅ Daily automated posting
+- ✅ Optimal time prediction
+- ✅ Queue management
+- ✅ Bulk scheduling
+- ✅ Content calendar
+
+### Analytics
+- ✅ Real-time engagement tracking
+- ✅ Cross-platform metrics
+- ✅ Audience demographics
+- ✅ Custom reports
+- ✅ ROI calculator
+
+---
+
+## 🚀 Quick Start
 
 ### Prerequisites
 
-- Node.js 18+
-- Docker & Docker Compose
-- PostgreSQL (or use Docker)
-- Redis (or use Docker)
+- Node.js 20+
+- PostgreSQL 15+
+- Redis 7+
+- Docker (optional)
 
 ### Installation
 
-1. Clone the repository
 ```bash
-git clone <repository-url>
-cd social-media-ai-platform
-```
+# 1. Clone repository
+git clone https://github.com/yourusername/daily-ai-social-media.git
+cd daily-ai-social-media
 
-2. Install dependencies
-```bash
+# 2. Install dependencies
 npm install
-```
+cd frontend && npm install && cd ..
 
-3. Configure environment variables
-```bash
+# 3. Setup environment
 cp .env.example .env
-# Edit .env with your configuration
-```
+# Edit .env with your credentials
 
-4. Start infrastructure services
-```bash
-docker-compose up -d postgres redis kafka
-```
-
-5. Run database migrations
-```bash
-npm run migration:run
-```
-
-6. Start the development server
-```bash
-npm run start:dev
-```
-
-The API will be available at `http://localhost:3000/api/v1`
-
-## Docker Deployment
-
-```bash
-# Build and start all services
+# 4. Start infrastructure (Docker)
 docker-compose up -d
 
-# View logs
-docker-compose logs -f backend
+# 5. Run migrations
+npm run migration:run
 
-# Stop all services
-docker-compose down
+# 6. Start development servers
+npm run start:dev &
+cd frontend && npm run dev &
 ```
 
-## API Endpoints
+### Access Points
 
-### Authentication
-- `POST /api/v1/auth/register` - Register new user
-- `POST /api/v1/auth/login` - Login
+- **Frontend**: http://localhost:3001
+- **Backend API**: http://localhost:3000/api/v2
+- **API Docs**: http://localhost:3000/api
+- **Health Check**: http://localhost:3000/api/v2/health
 
-### Users
-- `GET /api/v1/users/me` - Get current user profile
+### Default Credentials
 
-### Accounts
-- `GET /api/v1/accounts` - Get connected social accounts
-- `POST /api/v1/accounts/connect` - Connect social account
+```
+Email: demo@example.com
+Password: Demo123456!
+```
 
-### AI Content Generation
-- `POST /api/v1/ai/generate` - Generate content for single platform
-- `POST /api/v1/ai/generate-all` - Generate content for all platforms
+---
 
-### Scheduler (NEW)
-- `GET /api/v1/scheduler/stats` - Get scheduler statistics
-- `GET /api/v1/scheduler/pending` - List pending posts
-- `POST /api/v1/scheduler/generate/:userId` - Generate content for user
-- `POST /api/v1/scheduler/trigger-daily` - Manually trigger daily job
-- `POST /api/v1/scheduler/process-pending` - Process pending posts
-- `DELETE /api/v1/scheduler/cancel/:postId` - Cancel scheduled post
+## 📖 Documentation
 
-### Publisher (NEW)
-- `GET /api/v1/publisher/stats` - Get publishing statistics
-- `GET /api/v1/publisher/published` - List published posts
-- `POST /api/v1/publisher/publish` - Queue post for publishing
-- `POST /api/v1/publisher/publish-immediate` - Publish immediately (testing)
-- `POST /api/v1/publisher/retry/:postId` - Retry failed publication
-- `GET /api/v1/publisher/rate-limit/:platform/:userId` - Check rate limits
+- **[Low-Level Design](docs/LLD_v2.0.md)** - Complete technical architecture
+- **[API Reference](API_QUICK_REFERENCE.md)** - API endpoints and examples
+- **[Migration Guide](docs/MIGRATION_v1_to_v2.md)** - Upgrade from v1.x
+- **[Changelog](CHANGELOG.md)** - Version history
+- **[Deployment Guide](DEPLOYMENT_GUIDE.md)** - Production deployment
 
-### OAuth (NEW)
-**LinkedIn:**
-- `GET /api/v1/oauth/linkedin/authorize` - Initiate LinkedIn OAuth
-- `GET /api/v1/oauth/linkedin/callback` - OAuth callback handler
-- `GET /api/v1/oauth/linkedin/status` - Check connection status
-- `GET /api/v1/oauth/linkedin/disconnect` - Disconnect account
+---
 
-**X (Twitter):**
-- `GET /api/v1/oauth/x/authorize` - Initiate X OAuth
-- `GET /api/v1/oauth/x/callback` - OAuth callback handler
-- `GET /api/v1/oauth/x/status` - Check connection status
-- `GET /api/v1/oauth/x/disconnect` - Disconnect account
+## 🏗️ Architecture
 
-**Instagram:**
-- `GET /api/v1/oauth/instagram/authorize` - Initiate Instagram OAuth
-- `GET /api/v1/oauth/instagram/callback` - OAuth callback handler
-- `GET /api/v1/oauth/instagram/status` - Check connection status
-- `GET /api/v1/oauth/instagram/disconnect` - Disconnect account
+```
+┌─────────────────────────────────────────────────────────┐
+│                   Client Layer                           │
+│         (Next.js 15 + React 18 + TypeScript)            │
+└────────────────────┬────────────────────────────────────┘
+                     │
+         ┌───────────▼──────────┐
+         │    API Gateway       │
+         │   (Rate Limiting)    │
+         └───────────┬──────────┘
+                     │
+    ┌────────────────┼────────────────┐
+    │                │                │
+┌───▼────┐    ┌─────▼─────┐   ┌─────▼─────┐
+│  Core  │    │    AI     │   │Integration│
+│Services│    │ Services  │   │ Services  │
+└───┬────┘    └─────┬─────┘   └─────┬─────┘
+    │               │               │
+    └───────┬───────┴───────┬───────┘
+            │               │
+    ┌───────▼───────┐  ┌────▼─────┐
+    │  PostgreSQL   │  │  Redis   │
+    │  TimescaleDB  │  │  Cache   │
+    └───────────────┘  └──────────┘
+```
 
-### Cron Jobs (Automatic)
-- **Daily Generation**: Every day at 9:00 AM - Generates content for all users
-- **Process Pending**: Every 5 minutes - Publishes scheduled posts
+### Key Modules
 
-## Configuration
+- **Auth Module** - JWT authentication + RBAC
+- **AI Module** - Multi-LLM router + content generation
+- **Content Module** - Content management + templates
+- **Scheduler Module** - Cron jobs + queue management
+- **Publisher Module** - Multi-platform publishing
+- **Analytics Module** - Real-time metrics + reporting
+- **Team Module** - Workspaces + collaboration
+- **Approval Module** - Workflow management
 
-Key environment variables:
+---
 
-```env
+## 🛠️ Technology Stack
+
+### Backend
+- **Framework**: NestJS 10.x
+- **Language**: TypeScript 5.7+
+- **Database**: PostgreSQL 15 + TimescaleDB
+- **Cache**: Redis 7
+- **Queue**: Bull + Redis
+- **ORM**: TypeORM
+
+### Frontend
+- **Framework**: Next.js 15 (App Router)
+- **UI Library**: React 18
+- **Styling**: TailwindCSS 4
+- **State**: Context API + Hooks
+- **HTTP**: Axios
+- **Real-time**: Socket.io
+
+### AI/ML
+- **LLM**: OpenAI, Claude, Gemini, Llama
+- **Image**: DALL-E 3, Stable Diffusion
+- **Video**: FFmpeg + Remotion
+- **Voice**: ElevenLabs, Azure TTS
+
+### DevOps
+- **Containers**: Docker + Docker Compose
+- **Orchestration**: Kubernetes
+- **CI/CD**: GitHub Actions
+- **Monitoring**: Sentry + Prometheus + Winston
+- **IaC**: Terraform
+
+---
+
+## 🔧 Configuration
+
+### Environment Variables
+
+```bash
 # Application
-NODE_ENV=development
+NODE_ENV=production
 PORT=3000
 
 # Database
 DATABASE_HOST=localhost
 DATABASE_PORT=5432
-DATABASE_USER=postgres
-DATABASE_PASSWORD=postgres
+DATABASE_USER=user
+DATABASE_PASSWORD=password
 DATABASE_NAME=social_media_ai
 
 # Redis
 REDIS_HOST=localhost
 REDIS_PORT=6379
 
-# OpenAI
-OPENAI_API_KEY=your-api-key
-OPENAI_MODEL=gpt-4-turbo-preview
-
 # JWT
 JWT_SECRET=your-secret-key
 JWT_EXPIRATION=7d
+
+# AI Providers
+OPENAI_API_KEY=sk-...
+ANTHROPIC_API_KEY=sk-ant-...
+GOOGLE_AI_API_KEY=...
+LLAMA_API_ENDPOINT=...
+
+# Social Media
+LINKEDIN_CLIENT_ID=...
+LINKEDIN_CLIENT_SECRET=...
+X_API_KEY=...
+X_API_SECRET=...
+INSTAGRAM_CLIENT_ID=...
+INSTAGRAM_CLIENT_SECRET=...
 ```
 
-## Database Schema
+See [.env.example](.env.example) for complete configuration.
 
-### Core Tables
-- `users` - User accounts
-- `connected_accounts` - Linked social media accounts
-- `content_master` - Generated content
-- `media_assets` - Generated media files
-- `scheduled_posts` - Scheduled publications
-- `published_posts` - Published content tracking
-- `hashtag_performance` - Hashtag analytics
+---
 
-## Development
+## 📊 API Examples
+
+### Generate Content
 
 ```bash
-# Development mode with hot reload
-npm run start:dev
-
-# Build for production
-npm run build
-
-# Run tests
-npm test
-
-# Run tests with coverage
-npm run test:cov
-
-# Lint code
-npm run lint
-
-# Format code
-npm run format
+curl -X POST http://localhost:3000/api/v2/ai/generate-content \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "Write a post about AI in healthcare",
+    "platform": "linkedin",
+    "tone": "professional"
+  }'
 ```
 
-## Testing
+### Publish to Multiple Platforms
+
+```bash
+curl -X POST http://localhost:3000/api/v2/publisher/publish \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "contentId": "uuid",
+    "platforms": ["linkedin", "x", "instagram"],
+    "scheduledTime": "2026-01-03T09:00:00Z"
+  }'
+```
+
+### Get Analytics
+
+```bash
+curl http://localhost:3000/api/v2/analytics/dashboard \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+---
+
+## 🧪 Testing
 
 ```bash
 # Unit tests
-npm test
+npm run test
 
 # E2E tests
 npm run test:e2e
 
-# Test coverage
+# Coverage
 npm run test:cov
+
+# Load testing
+k6 run test/load-test.js
 ```
 
-## Project Structure
+---
 
-```
-src/
-├── modules/          # Feature modules
-│   ├── auth/         # Authentication
-│   ├── users/        # User management
-│   ├── accounts/     # Social accounts
-│   ├── ai/           # AI orchestration
-│   ├── content/      # Content management
-│   ├── media/        # Media generation
-│   ├── scheduler/    # Job scheduling
-│   ├── publisher/    # Publishing workers
-│   ├── analytics/    # Analytics engine
-│   └── learning/     # Learning engine
-├── config/           # Configuration
-├── common/           # Shared utilities
-├── app.module.ts     # Root module
-└── main.ts           # Application entry
+## 🚢 Deployment
+
+### Docker
+
+```bash
+# Build images
+docker-compose -f docker-compose.prod.yml build
+
+# Start services
+docker-compose -f docker-compose.prod.yml up -d
+
+# View logs
+docker-compose -f docker-compose.prod.yml logs -f
 ```
 
-## Contributing
+### Kubernetes
+
+```bash
+# Apply manifests
+kubectl apply -f k8s/
+
+# Check status
+kubectl get pods -l app=mysocial-api
+
+# View logs
+kubectl logs -f deployment/mysocial-api
+```
+
+See [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) for detailed instructions.
+
+---
+
+## 🤝 Contributing
+
+We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
+
+### Development Workflow
 
 1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+2. Create feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit changes (`git commit -m 'Add amazing feature'`)
+4. Push to branch (`git push origin feature/amazing-feature`)
+5. Open Pull Request
 
-## License
+---
 
-MIT
+## 📝 License
 
-## Support
+This project is licensed under the MIT License - see [LICENSE](LICENSE) file.
 
-For issues and questions, please open an issue on GitHub.
+---
+
+## 🙏 Acknowledgments
+
+- [NestJS](https://nestjs.com/) - Progressive Node.js framework
+- [Next.js](https://nextjs.org/) - React framework
+- [OpenAI](https://openai.com/) - AI platform
+- [TypeORM](https://typeorm.io/) - ORM
+- [TimescaleDB](https://www.timescale.com/) - Time-series database
+
+---
+
+## 📞 Support
+
+- 📚 **Documentation**: [docs/](docs/)
+- 🐛 **Issues**: [GitHub Issues](https://github.com/yourusername/daily-ai-social-media/issues)
+- 💬 **Discussions**: [GitHub Discussions](https://github.com/yourusername/daily-ai-social-media/discussions)
+- 📧 **Email**: support@yourdomain.com
+
+---
+
+## 🗺️ Roadmap
+
+See [CHANGELOG.md](CHANGELOG.md) for upcoming features.
+
+### v2.1.0 (Q2 2026)
+- [ ] Mobile app (React Native)
+- [ ] Advanced A/B testing
+- [ ] Content calendar redesign
+
+### v2.2.0 (Q3 2026)
+- [ ] WhatsApp Business integration
+- [ ] Telegram integration
+- [ ] SMS campaigns
+
+### v3.0.0 (2026)
+- [ ] AI Agent marketplace
+- [ ] Custom model fine-tuning
+- [ ] Multi-language support (20+ languages)
+
+---
+
+**Made with ❤️ by the Daily AI Social Media Team**

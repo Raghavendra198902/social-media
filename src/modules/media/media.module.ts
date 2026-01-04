@@ -4,6 +4,8 @@ import { HttpModule } from '@nestjs/axios';
 import { MediaAsset } from './media-asset.entity';
 import { MediaService } from './media.service';
 import { MediaController } from './media.controller';
+import { VideoService } from './services/video.service';
+import { VideoController } from './video.controller';
 
 @Module({
   imports: [
@@ -13,8 +15,8 @@ import { MediaController } from './media.controller';
       maxRedirects: 5,
     }),
   ],
-  providers: [MediaService],
-  controllers: [MediaController],
-  exports: [MediaService],
+  providers: [MediaService, VideoService],
+  controllers: [MediaController, VideoController],
+  exports: [MediaService, VideoService],
 })
 export class MediaModule {}

@@ -15,6 +15,9 @@ export class ScheduledPost {
   @Column({ type: 'uuid' })
   contentId: string;
 
+  @Column({ type: 'uuid' })
+  userId: string;
+
   @Column()
   platform: string;
 

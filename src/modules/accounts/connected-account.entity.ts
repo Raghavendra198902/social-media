@@ -10,10 +10,13 @@ import {
 import { User } from '../users/user.entity';
 
 export enum PlatformType {
-  LINKEDIN = 'linkedin',
-  X = 'x',
-  INSTAGRAM = 'instagram',
-  FACEBOOK = 'facebook',
+  LINKEDIN = 'LINKEDIN',
+  X = 'X',
+  TWITTER = 'TWITTER',
+  INSTAGRAM = 'INSTAGRAM',
+  FACEBOOK = 'FACEBOOK',
+  TIKTOK = 'TIKTOK',
+  YOUTUBE = 'YOUTUBE',
 }
 
 export enum AccountStatus {
@@ -48,6 +51,12 @@ export class ConnectedAccount {
 
   @Column({ type: 'enum', enum: AccountStatus, default: AccountStatus.ACTIVE })
   status: AccountStatus;
+
+  @Column({ nullable: true })
+  username: string;
+
+  @Column({ type: 'timestamp', nullable: true })
+  lastSyncAt: Date;
 
   @Column({ type: 'jsonb', nullable: true })
   metadata: Record<string, any>;

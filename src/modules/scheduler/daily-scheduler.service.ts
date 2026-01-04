@@ -6,6 +6,7 @@ import { ConfigService } from '@nestjs/config';
 import { ScheduledPost } from './scheduled-post.entity';
 import { AiOrchestratorService } from '../ai/services/ai-orchestrator.service';
 import { UsersService } from '../users/users.service';
+import { PublisherService } from '../publisher/publisher.service';
 
 @Injectable()
 export class DailySchedulerService {
@@ -17,6 +18,7 @@ export class DailySchedulerService {
     private readonly aiOrchestrator: AiOrchestratorService,
     private readonly usersService: UsersService,
     private readonly configService: ConfigService,
+    private readonly publisherService: PublisherService,
   ) {}
 
   /**
@@ -165,9 +167,24 @@ export class DailySchedulerService {
           // Mark as processing
           await this.updatePostStatus(post.id, 'processing');
 
-          // TODO: Call publisher service to actually publish
-          // For now, just simulate publishing
-          await this.simulatePublishing(post);
+          // Fetch content details
+          const content = await this.getContentDetails(post.contentId);
+          
+          if (!content) {
+            throw new Error('Content not found');
+          }
+
+          // Publish using PublisherService
+          await this.publisherService.queuePost({
+            userId: post.userId,
+            platform: post.platform as 'linkedin' | 'x' | 'instagram' | 'facebook',
+            content: {
+              body: content.content,
+              hashtags: content.hashtags || [],
+              media: content.mediaUrls || [],
+            },
+            scheduledPostId: post.id,
+          });
 
           // Mark as published
           await this.updatePostStatus(post.id, 'published');
@@ -221,22 +238,19 @@ export class DailySchedulerService {
   }
 
   /**
-   * Simulate publishing (placeholder)
-   * TODO: Replace with actual PublisherService call
+   * Get content details for publishing
    */
-  private async simulatePublishing(post: ScheduledPost): Promise<void> {
-    // Simulate API call delay
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    
-    // In production, this would call the PublisherService:
-    // await this.publisherService.queuePost({
-    //   contentId: post.contentId,
-    //   platform: post.platform,
-    //   userId: post.userId,
-    //   content: { body, hashtags, media }
-    // });
-    
-    this.logger.log(`📝 Would publish to ${post.platform}: ${post.contentId}`);
+  private async getContentDetails(contentId: string): Promise<any> {
+    // This would query the Content repository
+    // For now, return a simplified structure
+    const content = await this.scheduledPostRepository
+      .createQueryBuilder('scheduled')
+      .leftJoinAndSelect('content_master', 'content', 'content.id = scheduled.contentId')
+      .where('scheduled.contentId = :contentId', { contentId })
+      .select(['content.content', 'content.hashtags', 'content.mediaUrls'])
+      .getRawOne();
+
+    return content;
   }
 
   /**

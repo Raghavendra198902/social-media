@@ -10,7 +10,10 @@ import { LinkedInPublisherService } from './linkedin-publisher.service';
 import { XPublisherService } from './x-publisher.service';
 import { InstagramPublisherService } from './instagram-publisher.service';
 import { FacebookPublisherService } from './facebook-publisher.service';
+import { WebhookService } from './webhook.service';
+import { WebhookController } from './webhook.controller';
 import { OAuthModule } from '../oauth/oauth.module';
+import { UsersModule } from '../users/users.module';
 import { ConnectedAccount } from '../accounts/connected-account.entity';
 
 @Module({
@@ -31,9 +34,18 @@ import { ConnectedAccount } from '../accounts/connected-account.entity';
       },
     }),
     OAuthModule,
+    UsersModule,
   ],
-  providers: [PublisherService, PublisherProcessor, LinkedInPublisherService, XPublisherService, InstagramPublisherService, FacebookPublisherService],
-  controllers: [PublisherController],
-  exports: [PublisherService],
+  providers: [
+    PublisherService,
+    PublisherProcessor,
+    LinkedInPublisherService,
+    XPublisherService,
+    InstagramPublisherService,
+    FacebookPublisherService,
+    WebhookService,
+  ],
+  controllers: [PublisherController, WebhookController],
+  exports: [PublisherService, WebhookService],
 })
 export class PublisherModule {}

@@ -3,10 +3,19 @@ import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { BullModule } from '@nestjs/bull';
 import { ThrottlerModule } from '@nestjs/throttler';
-import { APP_GUARD } from '@nestjs/core';
+import { ScheduleModule } from '@nestjs/schedule';
+import { PrometheusModule } from '@willsoto/nestjs-prometheus';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { typeOrmConfig } from './config/typeorm.config';
 import { redisConfig } from './config/redis.config';
 import { ThrottlerGuard } from './common/guards/throttler.guard';
+import { MetricsInterceptor } from './common/interceptors/metrics.interceptor';
+
+// Common services
+import { MetricsService } from './common/services/metrics.service';
+import { CacheService } from './common/services/cache.service';
+import { AuditLogService } from './common/services/audit-log.service';
+import { AuditLog } from './common/entities/audit-log.entity';
 
 // Modules
 import { AuthModule } from './modules/auth/auth.module';
@@ -21,6 +30,8 @@ import { PublisherModule } from './modules/publisher/publisher.module';
 import { LearningModule } from './modules/learning/learning.module';
 import { OAuthModule } from './modules/oauth/oauth.module';
 import { DatabaseModule } from './modules/database/database.module';
+import { HealthModule } from './modules/health/health.module';
+import { QueueModule } from './modules/queue/queue.module';
 
 @Module({
   imports: [
@@ -28,6 +39,17 @@ import { DatabaseModule } from './modules/database/database.module';
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: '.env',
+    }),
+
+    // Scheduler
+    ScheduleModule.forRoot(),
+
+    // Prometheus Metrics
+    PrometheusModule.register({
+      path: '/metrics',
+      defaultMetrics: {
+        enabled: true,
+      },
     }),
 
     // Rate Limiting
@@ -40,6 +62,7 @@ import { DatabaseModule } from './modules/database/database.module';
 
     // Database
     TypeOrmModule.forRoot(typeOrmConfig),
+    TypeOrmModule.forFeature([AuditLog]),
 
     // Redis & Bull Queue
     BullModule.forRoot(redisConfig),
@@ -57,12 +80,27 @@ import { DatabaseModule } from './modules/database/database.module';
     LearningModule,
     OAuthModule,
     DatabaseModule,
+    HealthModule,
+    QueueModule,
   ],
   providers: [
+    // Global guards
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
     },
+    
+    // Global interceptors
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: MetricsInterceptor,
+    },
+    
+    // Global services
+    MetricsService,
+    CacheService,
+    AuditLogService,
   ],
+  exports: [MetricsService, CacheService, AuditLogService],
 })
 export class AppModule {}

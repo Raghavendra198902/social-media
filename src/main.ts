@@ -4,16 +4,46 @@ import { ConfigService } from '@nestjs/config';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { join } from 'path';
+import { WinstonModule } from 'nest-winston';
+import helmet from 'helmet';
+import * as compression from 'compression';
 import { AppModule } from './app.module';
+import { initSentry } from './common/config/sentry.config';
+import { winstonConfig } from './common/config/logger.config';
+import { SentryExceptionFilter } from './common/filters/sentry-exception.filter';
+import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
+import { MetricsInterceptor } from './common/interceptors/metrics.interceptor';
+import { getHttpsOptions } from './https-options';
+
+// Initialize Sentry before app creation
+initSentry();
 
 async function bootstrap() {
+  const httpsOptions = getHttpsOptions();
+  
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
-    logger: ['log', 'error', 'warn', 'debug', 'verbose'],
+    logger: WinstonModule.createLogger(winstonConfig),
+    httpsOptions,
   });
   
   const configService = app.get(ConfigService);
   const port = configService.get('PORT') || 3000;
   const apiPrefix = configService.get('API_PREFIX') || 'api/v1';
+
+  // Security headers
+  app.use(helmet({
+    contentSecurityPolicy: false, // Disable for Swagger
+    crossOriginEmbedderPolicy: false,
+  }));
+
+  // Compression
+  app.use(compression());
+
+  // Global exception filter
+  app.useGlobalFilters(new SentryExceptionFilter());
+
+  // Global interceptors
+  app.useGlobalInterceptors(new LoggingInterceptor());
 
   // Global validation pipe
   app.useGlobalPipes(
@@ -21,12 +51,15 @@ async function bootstrap() {
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
+      transformOptions: {
+        enableImplicitConversion: true,
+      },
     }),
   );
 
   // Enable CORS with specific configuration
   app.enableCors({
-    origin: ['http://localhost:3001', 'http://localhost:3000'], // Frontend URLs
+    origin: ['https://192.168.1.9:3001', 'http://192.168.1.9:3001', 'https://localhost:3001', 'http://localhost:3001', 'http://localhost:3000'], // Frontend URLs
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
@@ -65,7 +98,8 @@ async function bootstrap() {
       },
       'JWT-auth',
     )
-    .addServer(`http://localhost:${port}`, 'Local Development')
+    .addServer(`http://localhost:${port}`, 'Local Development HTTP')
+    .addServer(`https://192.168.1.9:${port}`, 'Local Network HTTPS')
     .addServer('https://api.yourdomain.com', 'Production')
     .build();
 
@@ -82,10 +116,14 @@ async function bootstrap() {
     },
   });
 
-  await app.listen(port);
-  console.log(`🚀 Application is running on: http://localhost:${port}/${apiPrefix}`);
-  console.log(`📚 API Documentation available at: http://localhost:${port}/api`);
-  console.log(`📁 Static files served from: http://localhost:${port}/uploads/`);
+  await app.listen(port, '0.0.0.0');
+  const protocol = httpsOptions ? 'https' : 'http';
+  console.log(`🚀 Application is running on:`);
+  console.log(`   - ${protocol}://localhost:${port}/${apiPrefix}`);
+  console.log(`   - ${protocol}://192.168.1.9:${port}/${apiPrefix}`);
+  console.log(`📚 API Documentation available at: ${protocol}://192.168.1.9:${port}/api`);
+  console.log(`📁 Static files served from: ${protocol}://192.168.1.9:${port}/uploads/`);
+  console.log(`🔒 HTTPS: ${httpsOptions ? 'Enabled' : 'Disabled (using HTTP)'}`);
 }
 
 bootstrap();

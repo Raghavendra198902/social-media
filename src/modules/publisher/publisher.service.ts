@@ -22,8 +22,11 @@ export interface PublishRequest {
     body: string;
     hashtags?: string[];
     media?: string[];
+    mediaUrls?: string[];
   };
   scheduledFor?: string;
+  scheduledPostId?: string;
+  retryAttempt?: number;
 }
 
 export interface PublishResult {
@@ -31,6 +34,8 @@ export interface PublishResult {
   platformPostId?: string;
   error?: string;
   metadata?: any;
+  message?: string;
+  retryAttempt?: number;
 }
 
 @Injectable()
@@ -449,6 +454,7 @@ export class PublisherService {
   async retryPublication(publishedPostId: string): Promise<PublishResult> {
     const post = await this.publishedPostRepository.findOne({
       where: { id: publishedPostId },
+      relations: ['user'],
     });
 
     if (!post) {
@@ -459,13 +465,49 @@ export class PublisherService {
       throw new Error('Only failed posts can be retried');
     }
 
-    // TODO: Reconstruct request and retry
     this.logger.log(`Retrying publication for post ${publishedPostId}`);
 
-    return {
-      success: false,
-      error: 'Retry not implemented - would need to reconstruct request',
-    };
+    try {
+      // Reconstruct the original request from stored data
+      const publishRequest: PublishRequest = {
+        userId: post.userId,
+        platform: post.platform as 'linkedin' | 'x' | 'instagram' | 'facebook',
+        content: {
+          body: post.content,
+          hashtags: post.hashtags || [],
+          mediaUrls: post.mediaUrls || [],
+        },
+        retryAttempt: (post.retryCount || 0) + 1,
+      };
+
+      // Update retry count
+      await this.publishedPostRepository.update(publishedPostId, {
+        retryCount: publishRequest.retryAttempt,
+        status: 'processing',
+      });
+
+      // Queue the post for retry
+      await this.queuePost(publishRequest);
+
+      return {
+        success: true,
+        message: `Post queued for retry (attempt ${publishRequest.retryAttempt})`,
+        retryAttempt: publishRequest.retryAttempt,
+      };
+    } catch (error) {
+      this.logger.error(`Retry failed: ${error.message}`);
+      
+      // Mark as failed again
+      await this.publishedPostRepository.update(publishedPostId, {
+        status: 'failed',
+        errorMessage: `Retry failed: ${error.message}`,
+      });
+
+      return {
+        success: false,
+        error: error.message,
+      };
+    }
   }
 
   /**
